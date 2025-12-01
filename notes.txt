@@ -1,0 +1,162 @@
+ # csv_data_paths = {
+    #     "csvFuturesAdjustedPricesData": "W:\\QMM\\Oscar\\PycharmProjects\\pysystemtrade\\data\\bloomberg\\adjusted_prices_csv",
+    #     "csvFuturesInstrumentData": "W:\\QMM\\Oscar\\PycharmProjects\\pysystemtrade\\data\\bloomberg\\csvconfig",
+    #     "csvFxPricesData": "W:\\QMM\\Oscar\\PycharmProjects\\pysystemtrade\\data\\bloomberg\\fx_prices_csv",
+    #     # "csvFuturesMultiplePricesData": "W:\\QMM\\Oscar\\PycharmProjects\\pysystemtrade\\data\\futures\\multiple_prices_csv",
+    #     # "csvRollParametersData": "W:\\QMM\\Oscar\\PycharmProjects\\pysystemtrade\\data\\futures\\roll_calendars_csv",
+    #     "csvSpreadCostData": "W:\\QMM\\Oscar\\PycharmProjects\\pysystemtrade\\data\\bloomberg\\csvconfig"
+    # }
+
+    # data = csvFuturesSimData(csv_data_paths=csv_data_paths)
+
+    system = metals_system()
+
+    # x.config.forecast_weight_estimate["pool_instruments"] = False
+    # x.config.instrument_weight_estimate["method"] = "bootstrap"
+    # x.config.instrument_weight_estimate["equalise_means"] = False
+    # x.config.instrument_weight_estimate["monte_runs"] = 200
+    # x.config.instrument_weight_estimate["bootstrap_length"] = 104
+    # x = metals_system(data=data, config=x.config)
+    # x.combForecast.get_forecast_weights("COPPER_LME").plot()
+
+    pnl_df = system.accounts.pandl_across_subsystems().to_frame()
+    for instrument in system.get_instrument_list():
+        pnl_df[instrument].cumsum().plot()
+        plt.title("Cumulative PnL (USD)")
+        plt.ylabel("PnL in USD")
+        plt.xlabel("Date")
+        plt.grid(True)
+        plt.legend()
+        plt.tight_layout()
+
+    stats = system.accounts.portfolio().stats()
+    stats_dict = dict(stats[0])
+
+
+    plt.figure()
+    system.accounts.portfolio().curve().plot()
+    plt.title("curve")
+    plt.figure()
+    system.accounts.portfolio().rolling_ann_std().plot()
+    plt.title("rolling_ann_std")
+    plt.figure()
+    system.accounts.portfolio().drawdown().plot()
+    plt.title("drawdown")
+    plt.figure()
+    # system.accounts.portfolio().percent().plot()
+    # plt.title("percent")
+
+    plt.show()
+
+    # pnl_df = system.accounts.pandl_across_subsystems('ALUMINIUM_LME').to_frame()
+
+print("test")
+
+r'''
+NOTES:
+
+CHANGE PARAMETER VALUES:
+x.config.forecast_weights['ALUMINIUM']['carry10'] = 0.032
+
+GET INSTRUMENT LIST:
+list(x.config.instrument_weights.keys())
+or
+x.get_instrument_list()
+
+MongoDB for static data
+Parquet for time series data
+(data transferred from CSVs using loader scripts, repocsv_... in sysinit/futures)
+note - no default for futures price data
+
+VIEW BACKTEST RESULTS AS DATAFRAME:
+x.accounts.pandl_across_subsystems().to_frame() - all instruments
+x.accounts.pandl_for_subsystem("DAX").to_frame() - single instrument
+x.accounts.pandl_for_all_trading_rules().to_frame() - PnL broken down by rules across all instrument
+
+VIEW GROSS, NET AND COST DATAFRAME:
+x.accounts.pandl_for_subsystem("DAX").to_ncg_frame()
+
+FINALISE CONFIG PARAMETERS:
+from systems.diagoutput import systemDiag
+sysdiag = systemDiag(system)
+sysdiag.yaml_config_with_estimated_parameters('someyamlfile.yaml',
+                                              attr_names=['forecast_scalars',
+                                                                  'forecast_weights',
+                                                                  'forecast_div_multiplier',
+                                                                  'forecast_mapping',
+                                                                  'instrument_weights',
+                                                                  'instrument_div_multiplier'])
+
+
+DATA FLOW:
+[CSV / IB / Barchart]
+      ↓
+[Contract Prices]
+  (OHLCV per contract)
+      ↓
+[Roll Calendar]
+  (when to switch contracts)
+      ↓
+[Multiple Prices]
+  (PRICE, FORWARD, CARRY + contract IDs)
+      ↓
+[Adjusted Prices]
+  (back-adjusted continuous series)
+      ↓
+[Trading System]
+  (signals, carry rule, trend rule, PnL)
+
+RUN MONGO FROM TERMINAL:
+C:\MongoDB\mongodb-win32-x86_64-windows-8.2.0\bin\mongod.exe --dbpath "C:\data\db"
+
+FORECAST_DIV_MULTIPLIER:
+A way of adding weight to strategies that are less correlated thus enhancing the effects of diversification
+FDM = 1 / sqrt(sum of correlations) where 1 = max correlation
+
+CAPITAL INVESTED IN INSTRUMENT
+- Raw signal
+- × Forecast scalar → scaled forecast value so mean raw signal x scalar = 10
+- × Forecast weight → weighted contribution
+- Sum across forecasts → combined forecast
+- × Forecast diversification multiplier (FDM)
+- Clip to ±20
+- ÷ Instrument volatility
+- × Volatility target
+- × Instrument diversification multiplier (IDM)
+- × Instrument weight
+- × Total capital
+
+
+
+
+from sysdata.csv.csv_multiple_prices import csvFuturesMultiplePricesData
+from sysdata.parquet.parquet_access import ParquetAccess
+from sysdata.parquet.parquet_multiple_prices import parquetFuturesMultiplePricesData
+from sysproduction.data.prices import diagPrices
+from sysobjects.adjusted_prices import futuresAdjustedPrices
+from sysdata.csv.csv_adjusted_prices import csvFuturesAdjustedPricesData
+
+# --- Step 1: Load CSV multiple prices and write to Parquet ---
+csv_data = csvFuturesMultiplePricesData("data/bloomberg/test") # reads from "data/bloomberg/test"
+parquet_access = ParquetAccess("data/parquet")
+parquet_data = parquetFuturesMultiplePricesData(parquet_access)
+
+for instrument_code in instrument_list:
+    print(f"Adding multiple prices for {instrument_code} to Parquet")
+    multiple_prices = csv_data.get_multiple_prices(instrument_code)
+    parquet_data.add_multiple_prices(instrument_code, multiple_prices, ignore_duplication=True)
+
+# --- Step 2: Load multiple prices from Parquet (via database) ---
+diag_prices = diagPrices()
+parquet_multiple = diag_prices.db_futures_multiple_prices_data  # This is the correct source for stitched adjusted prices
+
+# --- Step 3: Stitch adjusted prices and write to CSV ---
+csv_adjusted = csvFuturesAdjustedPricesData("data/bloomberg/test_adjusted") # writes to "data/bloomberg/test_adjusted"
+
+for instrument_code in instrument_list:
+    print(f"Stitching and writing adjusted prices for {instrument_code}")
+    multiple_prices = parquet_multiple.get_multiple_prices(instrument_code)
+    adjusted_prices = futuresAdjustedPrices.stitch_multiple_prices(multiple_prices, forward_fill=True)
+    csv_adjusted.add_adjusted_prices(instrument_code, adjusted_prices, ignore_duplication=True)
+
+    '''

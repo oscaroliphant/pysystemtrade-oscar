@@ -1,0 +1,970 @@
+#YAML
+start_date: 2020-01-01
+end_date: 2024-01-01
+#
+use_forecast_weight_estimates: False
+use_forecast_div_mult_estimates: False
+use_instrument_weight_estimates: False
+use_instrument_div_mult_estimates: False
+use_forecast_scale_estimates: False
+#
+# Raw data
+#
+# Trading rules
+#
+volatility_calculation:
+  func: "sysquant.estimators.vol.mixed_vol_calc"
+  days: 35
+  min_periods: 10
+  vol_abs_min: 0.0000000001
+  slow_vol_years: 20
+  proportion_of_slow_vol: 0.35
+  backfill: True
+#
+use_attenuation:
+   - 'breakout10'
+   - 'breakout20'
+   - 'breakout40'
+   - 'breakout80'
+   - 'breakout160'
+   - 'breakout320'
+   - 'relmomentum10'
+   - 'relmomentum20'
+   - 'relmomentum40'
+   - 'relmomentum80'
+   - 'mrinasset1000'
+   - 'assettrend2'
+   - 'assettrend4'
+   - 'assettrend8'
+   - 'assettrend16'
+   - 'assettrend32'
+   - 'assettrend64'
+   - 'normmom2'
+   - 'normmom4'
+   - 'normmom8'
+   - 'normmom16'
+   - 'normmom32'
+   - 'normmom64'
+   - 'momentum4'
+   - 'momentum8'
+   - 'momentum16'
+   - 'momentum32'
+   - 'momentum64'
+#
+trading_rules:
+  breakout10:
+     function: systems.provided.rules.breakout.breakout
+     data:
+         - "rawdata.get_daily_prices"
+     other_args:
+       lookback: 10
+  breakout20:
+     function: systems.provided.rules.breakout.breakout
+     data:
+         - "rawdata.get_daily_prices"
+     other_args:
+       lookback: 20
+  breakout40:
+     function: systems.provided.rules.breakout.breakout
+     data:
+         - "rawdata.get_daily_prices"
+     other_args:
+       lookback: 40
+  breakout80:
+     function: systems.provided.rules.breakout.breakout
+     data:
+         - "rawdata.get_daily_prices"
+     other_args:
+       lookback: 80
+  breakout160:
+     function: systems.provided.rules.breakout.breakout
+     data:
+         - "rawdata.get_daily_prices"
+     other_args:
+       lookback: 160
+  breakout320:
+     function: systems.provided.rules.breakout.breakout
+     data:
+         - "rawdata.get_daily_prices"
+     other_args:
+       lookback: 320
+  relmomentum10:
+     function: systems.provided.rules.rel_mom.relative_momentum
+     data:
+         - "rawdata.get_cumulative_daily_vol_normalised_returns"
+         - "rawdata.normalised_price_for_asset_class"
+     other_args:
+       horizon: 10
+  relmomentum20:
+     function: systems.provided.rules.rel_mom.relative_momentum
+     data:
+         - "rawdata.get_cumulative_daily_vol_normalised_returns"
+         - "rawdata.normalised_price_for_asset_class"
+     other_args:
+       horizon: 20
+  relmomentum40:
+     function: systems.provided.rules.rel_mom.relative_momentum
+     data:
+         - "rawdata.get_cumulative_daily_vol_normalised_returns"
+         - "rawdata.normalised_price_for_asset_class"
+     other_args:
+       horizon: 40
+  relmomentum80:
+     function: systems.provided.rules.rel_mom.relative_momentum
+     data:
+         - "rawdata.get_cumulative_daily_vol_normalised_returns"
+         - "rawdata.normalised_price_for_asset_class"
+     other_args:
+       horizon: 80
+  mrinasset1000:
+     function: systems.provided.rules.cs_mr.cross_sectional_mean_reversion
+     data:
+         - "rawdata.get_cumulative_daily_vol_normalised_returns"
+         - "rawdata.normalised_price_for_asset_class"
+     other_args:
+       horizon: 1000
+  carry10:
+     function: systems.provided.rules.carry.carry
+     data:
+         - "rawdata.raw_carry"
+     other_args:
+         smooth_days: 10
+  carry30:
+     function: systems.provided.rules.carry.carry
+     data:
+         - "rawdata.raw_carry"
+     other_args:
+         smooth_days: 30
+  carry60:
+     function: systems.provided.rules.carry.carry
+     data:
+         - "rawdata.raw_carry"
+     other_args:
+         smooth_days: 60
+  carry125:
+     function: systems.provided.rules.carry.carry
+     data:
+         - "rawdata.raw_carry"
+     other_args:
+         smooth_days: 125
+  assettrend2:
+     function: systems.provided.rules.ewmac.ewmac_calc_vol
+     data:
+         - "rawdata.normalised_price_for_asset_class"
+     other_args:
+         Lfast: 2
+         Lslow: 8
+  assettrend4:
+     function: systems.provided.rules.ewmac.ewmac_calc_vol
+     data:
+         - "rawdata.normalised_price_for_asset_class"
+     other_args:
+         Lfast: 4
+         Lslow: 16
+  assettrend8:
+     function: systems.provided.rules.ewmac.ewmac_calc_vol
+     data:
+         - "rawdata.normalised_price_for_asset_class"
+     other_args:
+         Lfast: 8
+         Lslow: 32
+  assettrend16:
+     function: systems.provided.rules.ewmac.ewmac_calc_vol
+     data:
+         - "rawdata.normalised_price_for_asset_class"
+     other_args:
+         Lfast: 16
+         Lslow: 64
+  assettrend32:
+     function: systems.provided.rules.ewmac.ewmac_calc_vol
+     data:
+         - "rawdata.normalised_price_for_asset_class"
+     other_args:
+         Lfast: 32
+         Lslow: 128
+  assettrend64:
+     function: systems.provided.rules.ewmac.ewmac_calc_vol
+     data:
+         - "rawdata.normalised_price_for_asset_class"
+     other_args:
+         Lfast: 64
+         Lslow: 256
+  normmom2:
+     function: systems.provided.rules.ewmac.ewmac_calc_vol
+     data:
+         - "rawdata.get_cumulative_daily_vol_normalised_returns"
+     other_args:
+         Lfast: 2
+         Lslow: 8
+  normmom4:
+     function: systems.provided.rules.ewmac.ewmac_calc_vol
+     data:
+         - "rawdata.get_cumulative_daily_vol_normalised_returns"
+     other_args:
+         Lfast: 4
+         Lslow: 16
+  normmom8:
+     function: systems.provided.rules.ewmac.ewmac_calc_vol
+     data:
+         - "rawdata.get_cumulative_daily_vol_normalised_returns"
+     other_args:
+         Lfast: 8
+         Lslow: 32
+  normmom16:
+     function: systems.provided.rules.ewmac.ewmac_calc_vol
+     data:
+         - "rawdata.get_cumulative_daily_vol_normalised_returns"
+     other_args:
+         Lfast: 16
+         Lslow: 64
+  normmom32:
+     function: systems.provided.rules.ewmac.ewmac_calc_vol
+     data:
+         - "rawdata.get_cumulative_daily_vol_normalised_returns"
+     other_args:
+         Lfast: 32
+         Lslow: 128
+  normmom64:
+     function: systems.provided.rules.ewmac.ewmac_calc_vol
+     data:
+         - "rawdata.get_cumulative_daily_vol_normalised_returns"
+     other_args:
+         Lfast: 64
+         Lslow: 256
+  momentum4:
+     function: systems.provided.rules.ewmac.ewmac
+     data:
+         - "rawdata.get_daily_prices"
+         - "rawdata.daily_returns_volatility"
+     other_args:
+         Lfast: 4
+         Lslow: 16
+  momentum8:
+     function: systems.provided.rules.ewmac.ewmac
+     data:
+         - "rawdata.get_daily_prices"
+         - "rawdata.daily_returns_volatility"
+     other_args:
+         Lfast: 8
+         Lslow: 32
+  momentum16:
+     function: systems.provided.rules.ewmac.ewmac
+     data:
+         - "rawdata.get_daily_prices"
+         - "rawdata.daily_returns_volatility"
+     other_args:
+         Lfast: 16
+         Lslow: 64
+  momentum32:
+     function: systems.provided.rules.ewmac.ewmac
+     data:
+         - "rawdata.get_daily_prices"
+         - "rawdata.daily_returns_volatility"
+     other_args:
+         Lfast: 32
+         Lslow: 128
+  momentum64:
+     function: systems.provided.rules.ewmac.ewmac
+     data:
+         - "rawdata.get_daily_prices"
+         - "rawdata.daily_returns_volatility"
+     other_args:
+         Lfast: 64
+         Lslow: 256
+  relcarry:
+     function: systems.provided.rules.carry.relative_carry
+     data:
+          - "rawdata.smoothed_carry"
+          - "rawdata.median_carry_for_asset_class"
+#  skewabs365:
+#     function: systems.provided.rules.factors.factor_trading_rule
+#     data:
+#          - 'rawdata.get_demeanded_factor_value'
+#     other_args:
+#          smooth: 90
+#          _factor_name: 'neg_skew'
+#          _demean_method: 'historic_average_factor_value_all_assets'
+#          _lookback_days: 365
+#  skewabs180:
+#     function: systems.provided.rules.factors.factor_trading_rule
+#     data:
+#          - 'rawdata.get_demeanded_factor_value'
+#     other_args:
+#          smooth: 45
+#          _factor_name: 'neg_skew'
+#          _demean_method: 'historic_average_factor_value_all_assets'
+#          _lookback_days: 180
+#  skewrv365:
+#     function: systems.provided.rules.factors.factor_trading_rule
+#     data:
+#          - 'rawdata.get_demeanded_factor_value'
+#     other_args:
+#          smooth: 90
+#          _factor_name: 'neg_skew'
+#          _demean_method: 'average_factor_value_in_asset_class_for_instrument'
+#          _lookback_days: 365
+#  skewrv180:
+#     function: systems.provided.rules.factors.factor_trading_rule
+#     data:
+#          - 'rawdata.get_demeanded_factor_value'
+#     other_args:
+#          smooth: 45
+#          _factor_name: 'neg_skew'
+#          _demean_method: 'average_factor_value_in_asset_class_for_instrument'
+#          _lookback_days: 180
+  accel16:
+    function: systems.provided.rules.accel.accel
+    data:
+         - "rawdata.get_daily_prices"
+         - "rawdata.daily_returns_volatility"
+    other_args:
+         Lfast: 16
+  accel32:
+    function: systems.provided.rules.accel.accel
+    data:
+         - "rawdata.get_daily_prices"
+         - "rawdata.daily_returns_volatility"
+    other_args:
+         Lfast: 32
+  accel64:
+    function: systems.provided.rules.accel.accel
+    data:
+         - "rawdata.get_daily_prices"
+         - "rawdata.daily_returns_volatility"
+    other_args:
+         Lfast: 64
+#
+forecast_cap: 20.0
+#
+# forecast combination
+#
+# Capital correction
+#
+percentage_vol_target: 18
+notional_trading_capital: 1000000
+base_currency: "USD"
+#
+# Portfolio creation
+#
+
+instruments: ['ALUMINIUM_LME',
+              'COPPER_LME',
+              'LEAD_LME',
+              'NICKEL_LME',
+              'TIN_LME',
+              'ZINC_LME',
+              'GOLD',
+              'SILVER',
+              'PLAT',
+              'PALLAD',
+              'CORN',
+              'COCOA',
+              'COFFEE',
+              'COTTON'
+]
+
+risk_overlay:
+  max_risk_fraction_normal_risk: 1.75
+  max_risk_fraction_stdev_risk: 4.0
+  max_risk_limit_sum_abs_risk: 4.0
+  max_risk_leverage: 20.0
+
+forecast_div_multiplier:
+  ALUMINIUM_LME: 2.0330498810904536
+  COCOA: 1.9542935923751472
+  COFFEE: 2.044399584045778
+  COPPER_LME: 2.0679172008299056
+  CORN: 2.0387946607519614
+  COTTON: 2.0644971216557813
+  GOLD: 2.077926007717809
+  LEAD_LME: 1.9763189939027463
+  NICKEL_LME: 2.0710060138405457
+  PALLAD: 2.0665564564739696
+  PLAT: 2.0712700443552405
+  SILVER: 2.0719346158727436
+  TIN_LME: 1.9595984673069262
+  ZINC_LME: 2.0419016138168438
+forecast_mapping:
+  GOLD:
+    a_param: 1.2536652691751704
+    b_param: 2.106885350530277
+    threshold: 8.09934988764682
+  ZINC_LME:
+    a_param: 1.3594324413134717
+    b_param: 2.8481851458576126
+    threshold: 10.454044440961823
+forecast_scalars:
+  accel16: 7.655660651554035
+  accel32: 5.596425378712712
+  accel64: 3.9873616754198355
+  assettrend16: 13.675882916530494
+  assettrend2: 35.90671717715274
+  assettrend32: 8.209593432678165
+  assettrend4: 26.891171272906117
+  assettrend64: 4.69949265664597
+  assettrend8: 19.952404906238964
+  breakout10: 0.7415485018385013
+  breakout160: 0.9202984613155865
+  breakout20: 0.836217068894166
+  breakout320: 0.8914217618129199
+  breakout40: 0.8760703578470453
+  breakout80: 0.8993239367396823
+  carry10: 43.30548943820058
+  carry125: 46.10125498174798
+  carry30: 43.75207108134718
+  carry60: 44.415957123333015
+  momentum16: 5.014883997552793
+  momentum32: 3.431551687008291
+  momentum4: 10.348864304612233
+  momentum64: 2.3199370343120718
+  momentum8: 7.224364647589215
+  mrinasset1000: 593.0067177671133
+  normmom16: 13.577077301937168
+  normmom2: 40.28552915434375
+  normmom32: 9.033287333456043
+  normmom4: 28.352181523965434
+  normmom64: 5.9852231935307945
+  normmom8: 19.830533885001206
+  relcarry: 90.25954018616336
+  relmomentum10: 71.78697220970346
+  relmomentum20: 102.23081910752184
+  relmomentum40: 141.78621227133002
+  relmomentum80: 190.98397122706626
+forecast_weights:
+  ALUMINIUM_LME:
+    accel16: 0.025428729285100177
+    accel32: 0.03025844787293101
+    accel64: 0.040980536105405356
+    assettrend16: 0.02575762340032279
+    assettrend2: 0.019492151738546157
+    assettrend32: 0.027597902497812268
+    assettrend4: 0.03607309432130912
+    assettrend64: 0.02639047553721773
+    assettrend8: 0.022223379714957754
+    breakout10: 0.005687372174052205
+    breakout160: 0.006682171869075753
+    breakout20: 0.005179498277839669
+    breakout320: 0.006895369149160152
+    breakout40: 0.0052876505745187725
+    breakout80: 0.012280684987366343
+    carry10: 0.051660745674393514
+    carry125: 0.0810435434996157
+    carry30: 0.025978921142962495
+    carry60: 0.0242182897673903
+    momentum16: 0.005943587913631455
+    momentum32: 0.006710684117547192
+    momentum4: 0.004868973381474836
+    momentum64: 0.006904996091165
+    momentum8: 0.005124643892365546
+    mrinasset1000: 0.17840629585299195
+    normmom16: 0.0062432700807478385
+    normmom2: 0.005808867921630888
+    normmom32: 0.013584998351046243
+    normmom4: 0.00946634338442149
+    normmom64: 0.013483293715053421
+    normmom8: 0.010306893879203029
+    relcarry: 0.14885616353747802
+    relmomentum10: 0.023396628410806305
+    relmomentum20: 0.02596831666437247
+    relmomentum40: 0.02485362654448604
+    relmomentum80: 0.030955828671600835
+  COCOA:
+    accel16: 0.023613128396052657
+    accel32: 0.02412677828415167
+    accel64: 0.05115834659655679
+    assettrend16: 0.02712521568686325
+    assettrend2: 0.0
+    assettrend32: 0.03755253685032857
+    assettrend4: 0.02213258654636244
+    assettrend64: 0.03535536684136887
+    assettrend8: 0.020790840481488812
+    breakout10: 0.0002563426582937797
+    breakout160: 0.009218682419986402
+    breakout20: 0.0040434977093848695
+    breakout320: 0.009462191503262243
+    breakout40: 0.004276644550511954
+    breakout80: 0.01065055275459635
+    carry10: 0.05625028979512308
+    carry125: 0.08910939650871894
+    carry30: 0.028456130782739474
+    carry60: 0.026627998394161637
+    momentum16: 0.005057308893256218
+    momentum32: 0.009013587131059956
+    momentum4: 0.0035162572658386268
+    momentum64: 0.00922804494795987
+    momentum8: 0.004056682046741201
+    mrinasset1000: 0.1856536664000229
+    normmom16: 0.005406350250641231
+    normmom2: 0.00015606081927146596
+    normmom32: 0.018564555110086905
+    normmom4: 0.0060647799659949014
+    normmom64: 0.01821886161030907
+    normmom8: 0.007939778352347703
+    relcarry: 0.15998286923095845
+    relmomentum10: 0.008747263191979979
+    relmomentum20: 0.019277299420493502
+    relmomentum40: 0.025318209753906393
+    relmomentum80: 0.033591898849179916
+  COFFEE:
+    accel16: 0.025826755975312986
+    accel32: 0.02424791230026325
+    accel64: 0.050402433792612646
+    assettrend16: 0.02612079578636324
+    assettrend2: 0.022752716444882717
+    assettrend32: 0.03500719470409343
+    assettrend4: 0.037836694378163185
+    assettrend64: 0.03298512813942854
+    assettrend8: 0.022848277923579085
+    breakout10: 0.0062607956589296465
+    breakout160: 0.008552489510581773
+    breakout20: 0.005322724565691898
+    breakout320: 0.008811563097585245
+    breakout40: 0.0044137104970651
+    breakout80: 0.010197553556932214
+    carry10: 0.0480114385333011
+    carry125: 0.07811128926553101
+    carry30: 0.024625062498833096
+    carry60: 0.023222625229115283
+    momentum16: 0.00490373869528709
+    momentum32: 0.00850177012733777
+    momentum4: 0.004854030188573553
+    momentum64: 0.008692605347286463
+    momentum8: 0.004237384676223458
+    mrinasset1000: 0.16722577928422894
+    normmom16: 0.0052047751437645385
+    normmom2: 0.006272602200510726
+    normmom32: 0.017427678849420224
+    normmom4: 0.009747409303803127
+    normmom64: 0.0171660329316263
+    normmom8: 0.008654098216005254
+    relcarry: 0.14384849719799725
+    relmomentum10: 0.019688049629927627
+    relmomentum20: 0.0212031425340473
+    relmomentum40: 0.025051815424508038
+    relmomentum80: 0.03176342839118687
+  COPPER_LME:
+    accel16: 0.026617439997038743
+    accel32: 0.030962955790204836
+    accel64: 0.041857242175978186
+    assettrend16: 0.025742893848648567
+    assettrend2: 0.03138883140706782
+    assettrend32: 0.027190041508870163
+    assettrend4: 0.04112700335418827
+    assettrend64: 0.0259924206192953
+    assettrend8: 0.023058920524355483
+    breakout10: 0.008497447138918224
+    breakout160: 0.00657888187722276
+    breakout20: 0.005597625792442697
+    breakout320: 0.0067552834593945605
+    breakout40: 0.00533846156212792
+    breakout80: 0.01214360787742105
+    carry10: 0.045956538046796974
+    carry125: 0.07508263682419544
+    carry30: 0.023722392472681743
+    carry60: 0.022223775196578272
+    momentum16: 0.005874552648510937
+    momentum32: 0.0065928506932202875
+    momentum4: 0.005217173041150961
+    momentum64: 0.006733829484695672
+    momentum8: 0.00516974220034098
+    mrinasset1000: 0.1762416085938702
+    normmom16: 0.006206748804271073
+    normmom2: 0.008089125485734464
+    normmom32: 0.013500301489900859
+    normmom4: 0.010310400910880715
+    normmom64: 0.013273274913568993
+    normmom8: 0.010509203707061163
+    relcarry: 0.13809935542305637
+    relmomentum10: 0.02668028750010104
+    relmomentum20: 0.026281435036478343
+    relmomentum40: 0.02463040520786306
+    relmomentum80: 0.030755305385867827
+  CORN:
+    accel16: 0.02518583339300173
+    accel32: 0.02419980399066358
+    accel64: 0.05039504726473538
+    assettrend16: 0.026127942812867542
+    assettrend2: 0.022209251033244254
+    assettrend32: 0.035204632653671394
+    assettrend4: 0.03722025079665971
+    assettrend64: 0.03338936693094616
+    assettrend8: 0.022580485840357684
+    breakout10: 0.006215984605739945
+    breakout160: 0.008557824161108708
+    breakout20: 0.0052684987321922104
+    breakout320: 0.00879795144470741
+    breakout40: 0.004373848199285958
+    breakout80: 0.01017087839016449
+    carry10: 0.05015330873250372
+    carry125: 0.07983182048918125
+    carry30: 0.025367571189965448
+    carry60: 0.023772877735977523
+    momentum16: 0.00483349483101215
+    momentum32: 0.008460217213664332
+    momentum4: 0.004689170384934598
+    momentum64: 0.008703600404983067
+    momentum8: 0.0041382367519599405
+    mrinasset1000: 0.1684941621971013
+    normmom16: 0.00518166241579366
+    normmom2: 0.005725305266099732
+    normmom32: 0.017479180094033115
+    normmom4: 0.009320912116092634
+    normmom64: 0.017162674418614795
+    normmom8: 0.00847954395717471
+    relcarry: 0.14251208147080643
+    relmomentum10: 0.018908413868776165
+    relmomentum20: 0.020871683092801865
+    relmomentum40: 0.024655329192385028
+    relmomentum80: 0.031361153926792534
+  COTTON:
+    accel16: 0.026391266265772352
+    accel32: 0.024170131944787832
+    accel64: 0.04900164714437405
+    assettrend16: 0.025460942561257666
+    assettrend2: 0.03362456431648557
+    assettrend32: 0.03389478483549205
+    assettrend4: 0.04173559551821832
+    assettrend64: 0.031960841722921546
+    assettrend8: 0.023155108109717472
+    breakout10: 0.008834283041325355
+    breakout160: 0.008210555124536136
+    breakout20: 0.005629877779217905
+    breakout320: 0.008402323416617312
+    breakout40: 0.004414861972016684
+    breakout80: 0.009854340107833514
+    carry10: 0.04866712040236978
+    carry125: 0.07666779543523256
+    carry30: 0.02445023819627625
+    carry60: 0.02286479984735025
+    momentum16: 0.004741257666543546
+    momentum32: 0.008162843969891649
+    momentum4: 0.00515198774228446
+    momentum64: 0.008306160645613524
+    momentum8: 0.004202165718753507
+    mrinasset1000: 0.15983975474736983
+    normmom16: 0.005053071861672886
+    normmom2: 0.008356753893821789
+    normmom32: 0.016807134854697856
+    normmom4: 0.010374529418459271
+    normmom64: 0.016422814439292423
+    normmom8: 0.008662897869569893
+    relcarry: 0.13696467795789613
+    relmomentum10: 0.02289904218336922
+    relmomentum20: 0.021693844699889418
+    relmomentum40: 0.024489460425848587
+    relmomentum80: 0.030480524163223385
+  GOLD:
+    accel16: 0.026926600049225115
+    accel32: 0.02446104248036863
+    accel64: 0.04949372967699904
+    assettrend16: 0.025498987133517177
+    assettrend2: 0.03820433847710892
+    assettrend32: 0.033867532872976315
+    assettrend4: 0.043857077147592356
+    assettrend64: 0.03209731710270401
+    assettrend8: 0.023814431366608522
+    breakout10: 0.009967331987416343
+    breakout160: 0.008171801370485357
+    breakout20: 0.0058477339790396115
+    breakout320: 0.008327685375092207
+    breakout40: 0.00445748470255281
+    breakout80: 0.009869951820078179
+    carry10: 0.04574811439512787
+    carry125: 0.07323770893512214
+    carry30: 0.02335637062035337
+    carry60: 0.021834059070823496
+    momentum16: 0.004757985732412214
+    momentum32: 0.00815676275679089
+    momentum4: 0.005392620775946805
+    momentum64: 0.008313057904731113
+    momentum8: 0.004302016430571478
+    mrinasset1000: 0.1588730606378905
+    normmom16: 0.00507717136166007
+    normmom2: 0.009493565196887023
+    normmom32: 0.01679065352275174
+    normmom4: 0.010939073003296801
+    normmom64: 0.016438997148114552
+    normmom8: 0.008843769115736888
+    relcarry: 0.1333028655458916
+    relmomentum10: 0.023811155259300183
+    relmomentum20: 0.021854519651917814
+    relmomentum40: 0.02439244365882201
+    relmomentum80: 0.030220983734086545
+  LEAD_LME:
+    accel16: 0.023545279772352115
+    accel32: 0.030504065227664513
+    accel64: 0.04249205828972599
+    assettrend16: 0.026613520679809086
+    assettrend2: 2.4384654390213785e-07
+    assettrend32: 0.029524972959313514
+    assettrend4: 0.021570555041078607
+    assettrend64: 0.028485488610947553
+    assettrend8: 0.020409311426234988
+    breakout10: 0.00016982554104205775
+    breakout160: 0.007186295710951035
+    breakout20: 0.004003491348231805
+    breakout320: 0.007431490309574881
+    breakout40: 0.005174771145955336
+    breakout80: 0.012840353484022782
+    carry10: 0.05318159189988924
+    carry125: 0.0851414934990636
+    carry30: 0.02668255185867457
+    carry60: 0.02503495073783446
+    momentum16: 0.006287790545495671
+    momentum32: 0.007164168194048909
+    momentum4: 0.003894033624498856
+    momentum64: 0.007234799326927587
+    momentum8: 0.005107235294172157
+    mrinasset1000: 0.21028264285825132
+    normmom16: 0.006513706224305648
+    normmom2: 0.00037919830803502855
+    normmom32: 0.014631177165598088
+    normmom4: 0.006601467374996846
+    normmom64: 0.014211818947764616
+    normmom8: 0.009743984442245583
+    relcarry: 0.15847355334802535
+    relmomentum10: 0.013638542447957765
+    relmomentum20: 0.02513116935364318
+    relmomentum40: 0.0265036592555085
+    relmomentum80: 0.03420874189961527
+  NICKEL_LME:
+    accel16: 0.02600424703915343
+    accel32: 0.0312546401936455
+    accel64: 0.04263440371933179
+    assettrend16: 0.026302224002005832
+    assettrend2: 0.029619563231002923
+    assettrend32: 0.02768394532910878
+    assettrend4: 0.04106646665645996
+    assettrend64: 0.02640950295401006
+    assettrend8: 0.02351078004553397
+    breakout10: 0.0074207865835794
+    breakout160: 0.006782665298729536
+    breakout20: 0.005489047624851472
+    breakout320: 0.0069966347032813115
+    breakout40: 0.005433534711857379
+    breakout80: 0.012490300118660362
+    carry10: 0.045816310280141416
+    carry125: 0.06854052645731339
+    carry30: 0.022769509431271588
+    carry60: 0.02076809014648978
+    momentum16: 0.006068972765046187
+    momentum32: 0.006869265364007393
+    momentum4: 0.005160877370251323
+    momentum64: 0.006985102641683586
+    momentum8: 0.005282066773920522
+    mrinasset1000: 0.18521914199782838
+    normmom16: 0.0063246519992738994
+    normmom2: 0.007172386439071597
+    normmom32: 0.01380846887642061
+    normmom4: 0.010101905790940826
+    normmom64: 0.013599046349730403
+    normmom8: 0.01058907806301875
+    relcarry: 0.13492245072638076
+    relmomentum10: 0.02690885361047946
+    relmomentum20: 0.026506610621980585
+    relmomentum40: 0.02548117931685363
+    relmomentum80: 0.03200676276668446
+  PALLAD:
+    accel16: 0.02656463630360661
+    accel32: 0.02458020154299776
+    accel64: 0.05043757097756448
+    assettrend16: 0.025753156833722084
+    assettrend2: 0.03123745923959421
+    assettrend32: 0.03451998288016813
+    assettrend4: 0.04097778490119552
+    assettrend64: 0.03285961093436877
+    assettrend8: 0.023119463141752047
+    breakout10: 0.008282897437042521
+    breakout160: 0.008332883701039311
+    breakout20: 0.0055658450566378175
+    breakout320: 0.008559253233566193
+    breakout40: 0.004414796776268433
+    breakout80: 0.00998181604214503
+    carry10: 0.046783038351015604
+    carry125: 0.07364046933903938
+    carry30: 0.02363796231745503
+    carry60: 0.022145542903031324
+    momentum16: 0.004819802760201004
+    momentum32: 0.008331085447238857
+    momentum4: 0.0051427775136293355
+    momentum64: 0.008534146316881418
+    momentum8: 0.004260807910264516
+    mrinasset1000: 0.16441507871720287
+    normmom16: 0.005120325781534462
+    normmom2: 0.007560028260916801
+    normmom32: 0.01712733770806672
+    normmom4: 0.010126707849111778
+    normmom64: 0.016879028328232112
+    normmom8: 0.008664849575938278
+    relcarry: 0.13798526196689825
+    relmomentum10: 0.02222919772308364
+    relmomentum20: 0.021751966438743556
+    relmomentum40: 0.024745099811026558
+    relmomentum80: 0.030912125978819583
+  PLAT:
+    accel16: 0.02679622600985879
+    accel32: 0.024711536251300424
+    accel64: 0.050282247638985866
+    assettrend16: 0.02604294310542206
+    assettrend2: 0.03266443839451153
+    assettrend32: 0.03485451140617882
+    assettrend4: 0.04187152106267116
+    assettrend64: 0.033203681663726774
+    assettrend8: 0.02372161625030548
+    breakout10: 0.008669187901775564
+    breakout160: 0.008415661100328974
+    breakout20: 0.005681751704193961
+    breakout320: 0.008620603700835802
+    breakout40: 0.004468036643115557
+    breakout80: 0.010096393076612467
+    carry10: 0.044930231570261714
+    carry125: 0.07293004735315944
+    carry30: 0.02283222575277282
+    carry60: 0.021470922681569662
+    momentum16: 0.004862637073371493
+    momentum32: 0.008382301074171287
+    momentum4: 0.005234371281950914
+    momentum64: 0.008574815991091885
+    momentum8: 0.0043014918462864
+    mrinasset1000: 0.1646559511828662
+    normmom16: 0.005188563268220565
+    normmom2: 0.008216688232400982
+    normmom32: 0.01727795985091365
+    normmom4: 0.010463244637140925
+    normmom64: 0.0169723281456169
+    normmom8: 0.008919528152621859
+    relcarry: 0.13605595177139385
+    relmomentum10: 0.021636738249027496
+    relmomentum20: 0.021442802074438126
+    relmomentum40: 0.02464468303270137
+    relmomentum80: 0.030906160868199264
+  SILVER:
+    accel16: 0.026782663376494795
+    accel32: 0.02455361453358348
+    accel64: 0.049862571237837924
+    assettrend16: 0.025841326540295213
+    assettrend2: 0.03454090726696178
+    assettrend32: 0.03450924382757165
+    assettrend4: 0.04251331774333337
+    assettrend64: 0.03279747612731856
+    assettrend8: 0.023470490722859273
+    breakout10: 0.009154608864965136
+    breakout160: 0.008330804484386356
+    breakout20: 0.005747417863369097
+    breakout320: 0.008493153780451167
+    breakout40: 0.004449631322190539
+    breakout80: 0.01001789285584415
+    carry10: 0.046460025126994084
+    carry125: 0.07306874994100579
+    carry30: 0.023342515787293194
+    carry60: 0.021865865257770567
+    momentum16: 0.004818062472786588
+    momentum32: 0.008289823236028199
+    momentum4: 0.005257248029143133
+    momentum64: 0.008463203527761028
+    momentum8: 0.004294425141770163
+    mrinasset1000: 0.16146211046476872
+    normmom16: 0.0051519508204454535
+    normmom2: 0.008613085327214783
+    normmom32: 0.017089233040093407
+    normmom4: 0.010641050306337529
+    normmom64: 0.016743524731944178
+    normmom8: 0.008935594458312298
+    relcarry: 0.1350960472164877
+    relmomentum10: 0.022424636515926508
+    relmomentum20: 0.021636040204780032
+    relmomentum40: 0.02459252327260805
+    relmomentum80: 0.03068916457306624
+  TIN_LME:
+    accel16: 0.021119353282331114
+    accel32: 0.03625799240304511
+    accel64: 0.05263379161073018
+    assettrend16: 0.028650701157451986
+    assettrend2: 1.3185228801458099e-17
+    assettrend32: 0.03348538730408217
+    assettrend4: 0.001911178553344735
+    assettrend64: 0.032475787876810214
+    assettrend8: 0.018082218969590797
+    breakout10: 4.634489607018209e-18
+    breakout160: 0.007955228128834629
+    breakout20: 0.0009620302053667595
+    breakout320: 0.008579943980773412
+    breakout40: 0.004621347887564127
+    breakout80: 0.013729735688942422
+    carry10: 0.03951104720151554
+    carry125: 0.0630494668126215
+    carry30: 0.019484412983603466
+    carry60: 0.01803350574839923
+    momentum16: 0.006990063947465765
+    momentum32: 0.00842227081587646
+    momentum4: 0.0016753938919133633
+    momentum64: 0.008829492289209852
+    momentum8: 0.005075100850422336
+    mrinasset1000: 0.24770971374010317
+    normmom16: 0.006592456582446989
+    normmom2: 2.8310041850228276e-19
+    normmom32: 0.016603439751207726
+    normmom4: 5.391481975373807e-19
+    normmom64: 0.01629465291239745
+    normmom8: 0.007108005961383281
+    relcarry: 0.1710787465796341
+    relmomentum10: 0.0039619108217328015
+    relmomentum20: 0.0267248910139882
+    relmomentum40: 0.030930338440304378
+    relmomentum80: 0.0414603926069069
+  ZINC_LME:
+    accel16: 0.0263055201993193
+    accel32: 0.03164156999227004
+    accel64: 0.04321897754152234
+    assettrend16: 0.026693863364275434
+    assettrend2: 0.014830753674789436
+    assettrend32: 0.028767905046586204
+    assettrend4: 0.03474099729834099
+    assettrend64: 0.02755615734375492
+    assettrend8: 0.02251360858728371
+    breakout10: 0.0044351507822633805
+    breakout160: 0.00697949367831702
+    breakout20: 0.005149126870455139
+    breakout320: 0.007214035008466367
+    breakout40: 0.0054028917554829236
+    breakout80: 0.012696629352460267
+    carry10: 0.04535510999022822
+    carry125: 0.0703746179407139
+    carry30: 0.022638633305983195
+    carry60: 0.0210503246105754
+    momentum16: 0.006172443120679422
+    momentum32: 0.006983601173687941
+    momentum4: 0.004793757765255682
+    momentum64: 0.0071680584856009325
+    momentum8: 0.005254779249640475
+    mrinasset1000: 0.19929231696985858
+    normmom16: 0.00647470486357
+    normmom2: 0.004381206462916861
+    normmom32: 0.01427270534424307
+    normmom4: 0.009067165322938739
+    normmom64: 0.014061063217671027
+    normmom8: 0.010440970612438587
+    relcarry: 0.14950629573837954
+    relmomentum10: 0.020760500004638777
+    relmomentum20: 0.025910876468914334
+    relmomentum40: 0.02559119863424984
+    relmomentum80: 0.032302990222228094
+instrument_div_multiplier: 2.271993737456724
+instrument_weights:
+  ALUMINIUM_LME: 0.03598147996036621
+  COCOA: 0.12714660722746013
+  COFFEE: 0.057384276726929515
+  COPPER_LME: 0.03602021020134559
+  CORN: 0.08578632550822221
+  COTTON: 0.057384276726929515
+  GOLD: 0.06161884191280417
+  LEAD_LME: 0.03602021020134559
+  NICKEL_LME: 0.17323009635415304
+  PALLAD: 0.06295028915113374
+  PLAT: 0.06295028915113374
+  SILVER: 0.06161884191280417
+  TIN_LME: 0.10592677500500598
+  ZINC_LME: 0.03598147996036621
+
+
+
